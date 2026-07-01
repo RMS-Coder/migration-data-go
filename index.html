@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Cadastro de Funcionários · Edição</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #181818;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #e0e0e0;
+            height: 100vh;                    /* altura total da viewport */
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem;                  /* espaçamento interno */
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;                     /* ocupa todo o espaço disponível do body (descontado padding) */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== TABELA ===== */
+        .table-section {
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 1.8rem;
+            border: 1px solid #3a3a3a;
+            overflow: hidden;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(2px);
+            flex: 0 0 90%;                    /* ocupa 90% da altura do .app-wrapper */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-header {
+            padding: 1.2rem 1.8rem;
+            background: #1f1f1f;
+            border-bottom: 1px solid #3a3a3a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .table-header h3 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            color: #eaeaea;
+        }
+
+        /* BOTÃO "+" – expande com "Funcionário" */
+        .btn-add {
+            background: #2c2c2c;
+            border: 1px solid #5a5a5a;
+            color: #f0f0f0;
+            height: 42px;
+            min-width: 42px;
+            width: 42px;
+            border-radius: 40px;
+            font-size: 26px;
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            padding: 0;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            transform: none;
+        }
+
+        .btn-add .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            transition: padding 0.3s;
+        }
+
+        .btn-add .hover-text {
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-width 0.3s ease, opacity 0.2s ease 0.1s, margin-left 0.3s;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            color: #ddd;
+            white-space: nowrap;
+            margin-left: 0;
+        }
+
+        .btn-add:hover {
+            width: 140px;           /* espaço para "+" e "Funcionário" */
+            background: #3e3e3e;
+            border-color: #9e9e9e;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+            justify-content: flex-start;
+            padding-left: 12px;
+            transform: none;
+        }
+
+        .btn-add:hover .hover-text {
+            max-width: 100px;
+            opacity: 1;
+            margin-left: 8px;
+        }
+
+        .btn-add .plus-symbol {
+            font-size: 28px;
+            line-height: 1;
+            display: inline-block;
+        }
+
+        .btn-add:active {
+            transform: scale(0.97);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #9e9e9e #2a2a2a;
+            flex: 1;                         /* ocupa o restante da .table-section */
+        }
+
+        .func-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            min-width: 650px;
+        }
+
+        .func-table th {
+            text-align: left;
+            padding: 1rem 1rem;
+            background-color: #181818;
+            color: #d0d0d0;
+            font-weight: 600;
+            border-bottom: 1px solid #3a3a3a;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .func-table td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #2a2a2a;
+            color: #dddddd;
+            vertical-align: middle;
+        }
+
+        .func-table tbody tr {
+            cursor: pointer;
+            transition: background 0.15s;
+            user-select: none;
+        }
+
+        .func-table tbody tr:hover td {
+            background-color: #252525;
+        }
+
+        /* Coluna de ações (lixeira SVG) */
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 30px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+        }
+
+        .delete-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #9e9e9e;
+            transition: fill 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #3a2a2a;
+        }
+
+        .delete-btn:hover svg {
+            fill: #ff8a8a;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 2.5rem !important;
+            color: #8a8a8a;
+            font-style: italic;
+            cursor: default;
+        }
+
+        /* ===== MODAL ===== */
+        .form-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            background-color: rgba(10, 10, 10, 0.5);
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+
+        .form-modal.show-modal {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .form-section {
+            width: 90%;
+            max-width: 420px;
+            background: #1f1f1f;
+            border-radius: 2rem;
+            border: 1px solid #4a4a4a;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+            padding: 1.8rem 1.8rem 2.2rem;
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .show-modal .form-section {
+            transform: scale(1);
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 30px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .close-modal-btn:hover {
+            background: #333;
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .form-section h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e0e0e0, #a0a0a0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1.2rem;
+            padding-right: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #cccccc;
+        }
+
+        .input-group input {
+            background-color: #181818;
+            border: 1px solid #3a3a3a;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            font-size: 0.95rem;
+            color: #f0f0f0;
+            outline: none;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #9e9e9e;
+            box-shadow: 0 0 0 3px rgba(100, 100, 100, 0.3);
+            background-color: #1f1f1f;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(95deg, #2c2c2c, #1a1a1a);
+            border: 1px solid #4a4a4a;
+            border-radius: 2rem;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #eeeeee;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(95deg, #3a3a3a, #242424);
+            border-color: #9e9e9e;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            background: rgba(180, 80, 80, 0.15);
+            border-left: 3px solid #b0a0a0;
+            padding: 0.7rem 0.9rem;
+            border-radius: 0.8rem;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            color: #e0b4b4;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* FOOTER ocupa 10% da altura */
+        .app-footer {
+            flex: 0 0 10%;                   /* 10% da altura */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            text-align: center;
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 0.8rem; }
+            .btn-add:hover { width: 130px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="table-section">
+        <div class="table-header">
+            <h3>Funcionários</h3>
+            <button class="btn-add" id="showFormBtn" aria-label="Adicionar funcionário">
+                <span class="btn-content">
+                    <span class="plus-symbol">+</span>
+                    <span class="hover-text">Novo </span>
+                </span>
+            </button>
+        </div>
+        <div class="table-wrapper">
+            <table class="func-table" id="employeeTable">
+                <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th style="width: 60px;"></th>
+                </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <footer class="app-footer">Rodrigo M. S. - Youtube @RodrigoMSproject</footer>
+</div>
+
+<!-- MODAL -->
+<div class="form-modal" id="formModal">
+    <div class="form-section" id="formSection">
+        <button class="close-modal-btn" id="closeModalBtn" aria-label="Fechar">×</button>
+        <h2 id="modalTitle">Adicionar Funcionário</h2>
+
+        <form id="employeeForm">
+            <div class="input-group">
+                <label>Nome completo</label>
+                <input type="text" id="nome" placeholder="Digite o nome" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>E-mail</label>
+                <input type="email" id="email" placeholder="email@localhost.com" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Telefone</label>
+                <input type="tel" id="telefone" placeholder="(00) 00000-0000" autocomplete="off">
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn">Salvar</button>
+            <div id="formError" class="error-message"></div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // Elementos
+        const formModal = document.getElementById('formModal');
+        const showFormBtn = document.getElementById('showFormBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const form = document.getElementById('employeeForm');
+        const nomeInput = document.getElementById('nome');
+        const emailInput = document.getElementById('email');
+        const telefoneInput = document.getElementById('telefone');
+        const tableBody = document.getElementById('tableBody');
+        const errorDiv = document.getElementById('formError');
+        const modalTitle = document.getElementById('modalTitle');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Estado de edição
+        let editingRow = null;
+
+        // Validações
+        function isValidEmail(email) {
+            if (!email) return false;
+            const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+            if (!emailRegex.test(email)) return false;
+            if (email.includes('..')) return false;
+            const parts = email.split('@');
+            const domain = parts[1];
+            const domainParts = domain.split('.');
+            return domainParts.length >= 2 && domainParts[domainParts.length - 1].length >= 2;
+        }
+
+        function isValidPhone(phone) {
+            const digits = phone.replace(/\D/g, '');
+            if (digits.length < 10 || digits.length > 15) return false;
+            if (new Set(digits).size === 1) return false;
+            if (digits.length === 10 || digits.length === 11) {
+                const ddd = parseInt(digits.substring(0, 2));
+                const dddsValidos = [11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99];
+                if (!dddsValidos.includes(ddd)) return false;
+                if (digits.length === 11 && digits[2] !== '9') return false;
+                if (digits.length === 10 && !['2','3','4','5'].includes(digits[2])) return false;
+            }
+            return true;
+        }
+
+        function isValidName(name) {
+            const cleanName = name.trim().replace(/\s+/g, ' ');
+            const words = cleanName.split(' ');
+            if (words.length < 2 || cleanName.length < 3 || cleanName.length > 70) return false;
+            const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s']+$/u;
+            if (!nameRegex.test(cleanName)) return false;
+            if (/(.)\1{2,}/.test(cleanName.toLowerCase())) return false;
+            const invalidWord = words.some(word => word.length < 2 && !['e', 'y'].includes(word.toLowerCase()));
+            return !invalidWord;
+        }
+
+        function sanitizeString(str) {
+            return str.trim().replace(/\s+/g, ' ');
+        }
+
+        // Máscara telefone
+        function applyPhoneMask(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            let formatted = value;
+            if (value.length > 0) {
+                if (value.length <= 2) formatted = `(${value}`;
+                else if (value.length <= 6) formatted = `(${value.slice(0,2)}) ${value.slice(2)}`;
+                else if (value.length <= 10) formatted = `(${value.slice(0,2)}) ${value.slice(2,6)}-${value.slice(6)}`;
+                else formatted = `(${value.slice(0,2)}) ${value.slice(2,7)}-${value.slice(7,11)}`;
+            }
+            if (formatted !== input.value) input.value = formatted;
+        }
+        telefoneInput.addEventListener('input', () => applyPhoneMask(telefoneInput));
+
+        // Ícone SVG de lixeira
+        function createTrashIcon() {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute("width", "20");
+            svg.setAttribute("height", "20");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            
+            const paths = [
+                "M1.5 3.75C1.08579 3.75 0.75 4.08579 0.75 4.5C0.75 4.91421 1.08579 5.25 1.5 5.25V3.75ZM22.5 5.25C22.9142 5.25 23.25 4.91421 23.25 4.5C23.25 4.08579 22.9142 3.75 22.5 3.75V5.25ZM1.5 5.25H22.5V3.75H1.5V5.25Z",
+                "M9.75 1.5V0.75V1.5ZM8.25 3H7.5H8.25ZM7.5 4.5C7.5 4.91421 7.83579 5.25 8.25 5.25C8.66421 5.25 9 4.91421 9 4.5H7.5ZM15 4.5C15 4.91421 15.3358 5.25 15.75 5.25C16.1642 5.25 16.5 4.91421 16.5 4.5H15ZM15.75 3H16.5H15.75ZM14.25 0.75H9.75V2.25H14.25V0.75ZM9.75 0.75C9.15326 0.75 8.58097 0.987053 8.15901 1.40901L9.21967 2.46967C9.36032 2.32902 9.55109 2.25 9.75 2.25V0.75ZM8.15901 1.40901C7.73705 1.83097 7.5 2.40326 7.5 3H9C9 2.80109 9.07902 2.61032 9.21967 2.46967L8.15901 1.40901ZM7.5 3V4.5H9V3H7.5ZM16.5 4.5V3H15V4.5H16.5ZM16.5 3C16.5 2.40326 16.2629 1.83097 15.841 1.40901L14.7803 2.46967C14.921 2.61032 15 2.80109 15 3H16.5ZM15.841 1.40901C15.419 0.987053 14.8467 0.75 14.25 0.75V2.25C14.4489 2.25 14.6397 2.32902 14.7803 2.46967L15.841 1.40901Z",
+                "M9 17.25C9 17.6642 9.33579 18 9.75 18C10.1642 18 10.5 17.6642 10.5 17.25H9ZM10.5 9.75C10.5 9.33579 10.1642 9 9.75 9C9.33579 9 9 9.33579 9 9.75H10.5ZM10.5 17.25V9.75H9V17.25H10.5Z",
+                "M13.5 17.25C13.5 17.6642 13.8358 18 14.25 18C14.6642 18 15 17.6642 15 17.25H13.5ZM15 9.75C15 9.33579 14.6642 9 14.25 9C13.8358 9 13.5 9.33579 13.5 9.75H15ZM15 17.25V9.75H13.5V17.25H15Z",
+                "M18.865 21.124L18.1176 21.0617L18.1176 21.062L18.865 21.124ZM17.37 22.5L17.3701 21.75H17.37V22.5ZM6.631 22.5V21.75H6.63093L6.631 22.5ZM5.136 21.124L5.88343 21.062L5.88341 21.0617L5.136 21.124ZM4.49741 4.43769C4.46299 4.0249 4.10047 3.71818 3.68769 3.75259C3.2749 3.78701 2.96818 4.14953 3.00259 4.56231L4.49741 4.43769ZM20.9974 4.56227C21.0318 4.14949 20.7251 3.78698 20.3123 3.75259C19.8995 3.7182 19.537 4.02495 19.5026 4.43773L20.9974 4.56227ZM18.1176 21.062C18.102 21.2495 18.0165 21.4244 17.878 21.5518L18.8939 22.6555C19.3093 22.2732 19.5658 21.7486 19.6124 21.186L18.1176 21.062ZM17.878 21.5518C17.7396 21.6793 17.5583 21.75 17.3701 21.75L17.3699 23.25C17.9345 23.25 18.4785 23.0379 18.8939 22.6555L17.878 21.5518ZM17.37 21.75H6.631V23.25H17.37V21.75ZM6.63093 21.75C6.44274 21.75 6.26142 21.6793 6.12295 21.5518L5.10713 22.6555C5.52253 23.0379 6.06649 23.25 6.63107 23.25L6.63093 21.75ZM6.12295 21.5518C5.98449 21.4244 5.89899 21.2495 5.88343 21.062L4.38857 21.186C4.43524 21.7486 4.69172 22.2732 5.10713 22.6555L6.12295 21.5518ZM5.88341 21.0617L4.49741 4.43769L3.00259 4.56231L4.38859 21.1863L5.88341 21.0617ZM19.5026 4.43773L18.1176 21.0617L19.6124 21.1863L20.9974 4.56227L19.5026 4.43773Z"
+            ];
+            
+            paths.forEach(d => {
+                const path = document.createElementNS(svgNS, "path");
+                path.setAttribute("d", d);
+                path.setAttribute("fill", "#71717A");
+                svg.appendChild(path);
+            });
+            
+            return svg;
+        }
+
+        // Tabela
+        function createRow(nome, email, telefone) {
+            const newRow = document.createElement('tr');
+            const nomeCell = document.createElement('td');
+            nomeCell.textContent = nome;
+            nomeCell.style.fontWeight = '500';
+            const emailCell = document.createElement('td');
+            emailCell.textContent = email;
+            emailCell.style.wordBreak = 'break-all';
+            const telCell = document.createElement('td');
+            telCell.textContent = telefone;
+            const actionsCell = document.createElement('td');
+            actionsCell.style.textAlign = 'center';
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.appendChild(createTrashIcon());
+            deleteBtn.setAttribute('aria-label', 'Excluir funcionário');
+            deleteBtn.title = 'Excluir';
+            
+            deleteBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                newRow.remove();
+                updateEmptyState();
+                if (editingRow === newRow) editingRow = null;
+            });
+
+            actionsCell.appendChild(deleteBtn);
+            newRow.appendChild(nomeCell);
+            newRow.appendChild(emailCell);
+            newRow.appendChild(telCell);
+            newRow.appendChild(actionsCell);
+
+            newRow.addEventListener('dblclick', function(e) {
+                if (e.target.closest('.delete-btn')) return;
+                openEditMode(newRow);
+            });
+
+            return newRow;
+        }
+
+        function addEmployeeToTable(nome, email, telefone) {
+            const emptyRow = tableBody.querySelector('.empty-row');
+            if (emptyRow) emptyRow.remove();
+            tableBody.appendChild(createRow(nome, email, telefone));
+            updateEmptyState();
+        }
+
+        function updateEmptyState() {
+            const rows = tableBody.querySelectorAll('tr:not(.empty-row)');
+            if (rows.length === 0) {
+                if (!tableBody.querySelector('.empty-row')) {
+                    const emptyRow = document.createElement('tr');
+                    emptyRow.className = 'empty-row';
+                    const emptyCell = document.createElement('td');
+                    emptyCell.colSpan = 4;
+                    emptyCell.textContent = 'Nenhum funcionário cadastrado. Clique em + para começar.';
+                    emptyRow.appendChild(emptyCell);
+                    tableBody.appendChild(emptyRow);
+                }
+            } else {
+                const placeholder = tableBody.querySelector('.empty-row');
+                if (placeholder) placeholder.remove();
+            }
+        }
+
+        function clearForm() {
+            nomeInput.value = '';
+            emailInput.value = '';
+            telefoneInput.value = '';
+            errorDiv.classList.remove('show');
+            errorDiv.textContent = '';
+        }
+
+        function setModalForAdd() {
+            modalTitle.textContent = 'Adicionar Funcionário';
+            submitBtn.textContent = 'Salvar';
+            editingRow = null;
+            clearForm();
+        }
+
+        function openEditMode(row) {
+            const cells = row.querySelectorAll('td');
+            nomeInput.value = cells[0].textContent;
+            emailInput.value = cells[1].textContent;
+            telefoneInput.value = cells[2].textContent;
+            modalTitle.textContent = 'Editar Funcionário';
+            submitBtn.textContent = 'Atualizar';
+            editingRow = row;
+            formModal.classList.add('show-modal');
+            nomeInput.focus();
+        }
+
+        function showModal() {
+            setModalForAdd();
+            formModal.classList.add('show-modal');
+            nomeInput.focus();
+        }
+
+        function hideModal() {
+            formModal.classList.remove('show-modal');
+            editingRow = null;
+        }
+
+        formModal.addEventListener('click', (e) => {
+            if (e.target === formModal) hideModal();
+        });
+        closeModalBtn.addEventListener('click', hideModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && formModal.classList.contains('show-modal')) hideModal();
+        });
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            errorDiv.classList.remove('show');
+            errorDiv.textContent = '';
+
+            const nome = sanitizeString(nomeInput.value);
+            const email = sanitizeString(emailInput.value);
+            const telefone = sanitizeString(telefoneInput.value);
+
+            if (nome === '') {
+                errorDiv.textContent = 'O nome não pode estar vazio.';
+                errorDiv.classList.add('show');
+                nomeInput.focus();
+                return;
+            }
+            if (!isValidName(nome)) {
+                errorDiv.textContent = 'Nome completo inválido (use nome e sobrenome).';
+                errorDiv.classList.add('show');
+                nomeInput.focus();
+                return;
+            }
+            if (email === '') {
+                errorDiv.textContent = 'O e-mail é obrigatório.';
+                errorDiv.classList.add('show');
+                emailInput.focus();
+                return;
+            }
+            if (!isValidEmail(email)) {
+                errorDiv.textContent = 'E-mail inválido. Ex: nome@dominio.com';
+                errorDiv.classList.add('show');
+                emailInput.focus();
+                return;
+            }
+            if (telefone === '') {
+                errorDiv.textContent = 'O telefone é obrigatório.';
+                errorDiv.classList.add('show');
+                telefoneInput.focus();
+                return;
+            }
+            if (!isValidPhone(telefone)) {
+                errorDiv.textContent = 'Telefone inválido. Verifique DDD e número.';
+                errorDiv.classList.add('show');
+                telefoneInput.focus();
+                return;
+            }
+
+            if (editingRow) {
+                const cells = editingRow.querySelectorAll('td');
+                cells[0].textContent = nome;
+                cells[1].textContent = email;
+                cells[2].textContent = telefone;
+                submitBtn.textContent = '✅ Atualizado!';
+                setTimeout(() => submitBtn.textContent = 'Atualizar', 700);
+            } else {
+                addEmployeeToTable(nome, email, telefone);
+                submitBtn.textContent = '✅ Adicionado!';
+                setTimeout(() => submitBtn.textContent = 'Salvar', 700);
+            }
+
+            hideModal();
+            clearForm();
+        }
+
+        [nomeInput, emailInput, telefoneInput].forEach(input => {
+            input.addEventListener('input', () => errorDiv.classList.remove('show'));
+        });
+
+        showFormBtn.addEventListener('click', showModal);
+        form.addEventListener('submit', handleFormSubmit);
+        
+        updateEmptyState();
+        hideModal();
+    })();
+</script>
+</body>
+</html>
